@@ -1,18 +1,22 @@
 import { useQuery } from "@tanstack/react-query";
-import { fetchTodos } from "../api/todos";
+import { fetchTodos } from "../types/todo";
 import TodoCard from "../components/TodoCard";
 import { useState } from "react";
+import { Todo } from "../types/todo";
 
 const ITEMS_PER_PAGE = 10;
 
 const Home = () => {
-  const { data: todos = [], isLoading } = useQuery({
+  const { data: todos = [], isLoading } = useQuery<Todo[]>({
     queryKey: ["todos"],
     queryFn: fetchTodos,
   });
-  const [page, setPage] = useState(1);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
+
+  const [page, setPage] = useState<number>(1);
+  const [search, setSearch] = useState<string>("");
+  const [filter, setFilter] = useState<"all" | "completed" | "incomplete">(
+    "all"
+  );
 
   const filteredTodos = todos.filter((todo) => {
     const matchesTitle = todo.title
@@ -46,7 +50,9 @@ const Home = () => {
         <select
           className="p-2 border rounded"
           value={filter}
-          onChange={(e) => setFilter(e.target.value)}
+          onChange={(e) =>
+            setFilter(e.target.value as "all" | "completed" | "incomplete")
+          }
         >
           <option value="all">All</option>
           <option value="completed">Completed</option>

@@ -1,21 +1,23 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { fetchTodo } from "../api/todos";
+import { fetchTodo } from "../types/todo";
+import { Todo } from "../types/todo";
 
 const TodoDetail = () => {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
+
   const {
     data: todo,
     isLoading,
     isError,
-  } = useQuery({
+  } = useQuery<Todo>({
     queryKey: ["todo", id],
     queryFn: () => fetchTodo(id),
   });
 
   if (isLoading) return <p className="p-4">Loading...</p>;
-  if (isError) return <p className="p-4">Error loading todo.</p>;
+  if (isError || !todo) return <p className="p-4">Error loading todo.</p>;
 
   return (
     <main className="p-4 max-w-xl mx-auto space-y-4">
